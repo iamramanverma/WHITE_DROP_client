@@ -1,0 +1,27 @@
+import { useState } from 'react';
+import { ArrowRight, Clock3, LoaderCircle, MapPin, MessageCircle, Phone } from 'lucide-react';
+import SectionHeading from '../components/SectionHeading.jsx';
+import { api } from '../lib/api.js';
+import { AREA, EVENT_TYPES, PHONE, whatsappUrl } from '../data.js';
+import { usePageMeta } from '../lib/seo.js';
+
+export default function Contact() {
+  usePageMeta('Contact WHITE DROP | Jaipur & Chomu', 'Contact WHITE DROP for customised event water bottles, delivery availability, and a free quote.');
+  const [form, setForm] = useState({ name: '', phone: '', email: '', eventType: 'Wedding', eventDate: '', message: '' });
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState({ text: '', error: false });
+  async function submit(event) {
+    event.preventDefault(); setBusy(true); setStatus({ text: '', error: false });
+    try {
+      await api('/inquiries', { method: 'POST', body: form });
+      setStatus({ text: 'Thank you. Your note is with us—we’ll be in touch soon.', error: false });
+      setForm({ name: '', phone: '', email: '', eventType: 'Wedding', eventDate: '', message: '' });
+    } catch (err) { setStatus({ text: err.message || 'Your message couldn’t be sent. Please try WhatsApp instead.', error: true }); }
+    finally { setBusy(false); }
+  }
+  return <div className="page-shell">
+    <section className="page-hero contact-hero"><span className="eyebrow">WE’RE JUST A MESSAGE AWAY</span><h1>Tell us what<br /><em>you’re dreaming of.</em></h1><p>A date, a guest count, a half-formed idea. We’d love to hear what you’re celebrating.</p><span className="contact-scribble">✳</span></section>
+    <section className="contact-section section-pad"><div className="contact-form-wrap"><SectionHeading eyebrow="WRITE US A LITTLE NOTE" title="What can we help with?" copy="Share a few details and we’ll get back to you with a thoughtful answer." /><form className="contact-form" onSubmit={submit}><div className="form-grid"><label className="field-label">Your name<input required maxLength={100} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Your name" /></label><label className="field-label">Phone number<input required type="tel" maxLength={20} value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="+91 00000 00000" /></label><label className="field-label">Email <span className="optional-label">OPTIONAL</span><input type="email" maxLength={200} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="you@example.com" /></label><label className="field-label">Celebration<select value={form.eventType} onChange={(e) => setForm({ ...form, eventType: e.target.value })}>{EVENT_TYPES.map((type) => <option key={type}>{type}</option>)}</select></label><label className="field-label field-full">Event date <span className="optional-label">OPTIONAL</span><input type="date" value={form.eventDate} onChange={(e) => setForm({ ...form, eventDate: e.target.value })} /></label><label className="field-label field-full">Your note<textarea required rows="5" maxLength={2000} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} placeholder="Tell us what you have in mind…" /></label></div>{status.text && <p className={status.error ? 'form-error' : 'form-success'} role={status.error ? 'alert' : 'status'}>{status.text}</p>}<button className="button button-dark" type="submit" disabled={busy}>{busy ? <LoaderCircle size={16} className="spin" /> : null}{busy ? 'Sending your note…' : 'Send a little note'}<ArrowRight size={16} /></button><p className="privacy-note">Your details stay with our team and are only used to respond to your message.</p></form></div>
+      <aside className="contact-aside"><div className="contact-direct"><span className="eyebrow">OR, SAY HELLO DIRECTLY</span><a className="contact-channel" href={`tel:+91${PHONE}`}><span className="contact-channel-icon"><Phone size={18} /></span><span><small>CALL US</small><strong>+91 {PHONE}</strong></span><ArrowRight size={15} /></a><a className="contact-channel" href={whatsappUrl('Hi WHITE DROP, I’d like to know more about personalised bottles.')} target="_blank" rel="noreferrer"><span className="contact-channel-icon"><MessageCircle size={18} /></span><span><small>WHATSAPP</small><strong>Send us a message</strong></span><ArrowRight size={15} /></a><div className="contact-info-line"><MapPin size={18} /><span><strong>Where we deliver</strong><br />{AREA}, Rajasthan</span></div><div className="contact-info-line"><Clock3 size={18} /><span><strong>Availability</strong><br />Message or call us to confirm a good time.</span></div></div><div className="map-card"><div className="map-art"><div className="map-grid" /><div className="map-route" /><span className="map-pin"><MapPin size={18} fill="currentColor" /></span><span className="map-label map-jaipur">JAIPUR</span><span className="map-label map-chomu">CHOMU</span><span className="map-path-label">OUR LITTLE CORNER OF RAJASTHAN</span></div><p>Delivery is available across Jaipur & Chomu; venue availability is confirmed with your quote.</p></div><div className="map-embed"><iframe title="Map of Jaipur, Rajasthan" src="https://maps.google.com/maps?q=Jaipur%2C%20Rajasthan&t=&z=10&ie=UTF8&iwloc=&output=embed" loading="lazy" referrerPolicy="no-referrer-when-downgrade" /></div></aside></section>
+  </div>;
+}
